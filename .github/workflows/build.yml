@@ -4,26 +4,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-uses: actions/checkout@v4
-uses: actions/setup-java@v4
-with:
-distribution: temurin
-java-version: 25
-uses: gradle/actions/setup-gradle@v4
-with:
-gradle-version: current
-name: Find the mod
-id: find
-run: |
-if [ -z "$(find . -name build.gradle -print -quit)" ]; then
-  unzip -o "$(ls .zip | sort -V | tail -n1)"
-fi
-f=$(find . -name build.gradle -print -quit)
-test -n "$f" || { echo "No build.gradle found"; exit 1; }
-echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
-run: gradle build
-working-directory: ${{ steps.find.outputs.dir }}
-uses: actions/upload-artifact@v4
-with:
-name: chimis-menu
-path: ${{ steps.find.outputs.dir }}/build/libs/.jar
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+      - name: Find the mod
+        id: find
+        run: test -n "$(find . -name build.gradle -print -quit)" || unzip -o "$(ls *.zip | sort -V | tail -n1)"; f=$(find . -name build.gradle -print -quit); test -n "$f" && echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
+      - run: gradle build
+        working-directory: ${{ steps.find.outputs.dir }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chimis-menu
+          path: ${{ steps.find.outputs.dir }}/build/libs/*.jar
